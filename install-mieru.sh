@@ -43,7 +43,7 @@ echo "粘完按一次空行回车结束. 只取第一个节点."
 if [ -n "${1:-}" ]; then PASTE="$1";
 elif [ -n "${MIERU_NODE:-}" ]; then PASTE="$MIERU_NODE";
 elif [ -n "${MIERU_SERVER:-}" ]; then
-  SERVER="$MIERU_SERVER"; PORT="${MIERU_PORT:-36185}"; PROTO="${MIERU_PROTO:-TCP}"; USER="$MIERU_USER"; PASS="$MIERU_PASS"; MUX="MULTIPLEXING_LOW"; HANDSHAKE="HANDSHAKE_STANDARD"; MTU="1400"; PASTE="__env__"
+  SERVER="$MIERU_SERVER"; PORT="${MIERU_PORT:-36185}"; PROTO="${MIERU_PROTO:-TCP}"; USER="${MIERU_USER:-}"; PASS="${MIERU_PASS:-}"; MUX="MULTIPLEXING_LOW"; HANDSHAKE="HANDSHAKE_STANDARD"; MTU="1400"; PASTE="__env__"
 else
   PASTE=""
   if [ -c /dev/tty ]; then exec 3</dev/tty; else exec 3<&0; fi
@@ -54,6 +54,10 @@ else
 $_line"; else PASTE="$_line"; fi
   done
   exec 3<&-
+fi
+
+if [ "$PASTE" = "__env__" ]; then
+  if [ -z "${USER:-}" ] || [ -z "${PASS:-}" ]; then echo "环境变量缺了用户名或密码: 只给了 MIERU_SERVER, 还要再给 MIERU_USER 和 MIERU_PASS, 补上再跑一次"; exit 1; fi
 fi
 
 if [ "$PASTE" != "__env__" ]; then
@@ -130,6 +134,12 @@ sleep 3
 
 # --- 4. 自动测试 ---
 echo "== 4/4 自动测试 =="
+if ! command -v curl >/dev/null 2>&1; then
+  echo "没装 curl, 正在安装 curl 再测..."
+  if command -v apk >/dev/null 2>&1; then apk add curl >/dev/null 2>&1 || true
+  elif command -v opkg >/dev/null 2>&1; then opkg update >/dev/null 2>&1; opkg install curl >/dev/null 2>&1 || true
+  fi
+fi
 if command -v curl >/dev/null 2>&1; then
   DIRECT_IP="$(curl -s -m 10 https://ifconfig.me || echo "直连失败")"
   PROXY_IP="$(curl -s -m 15 -x socks5h://127.0.0.1:1080 https://ifconfig.me || echo "")"
