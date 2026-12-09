@@ -36,6 +36,17 @@ sh /tmp/install-mieru.sh 'mierus://user:pass@1.2.3.4?port=36185&protocol=TCP'
 MIERU_NODE='mierus://...' sh /tmp/install-mieru.sh
 ```
 
+## 卸载
+
+路由器 SSH 里粘贴这两行：
+
+```sh
+wget -O /tmp/uninstall-mieru.sh https://raw.githubusercontent.com/abszm/openwrt-mieru/main/uninstall-mieru.sh
+sh /tmp/uninstall-mieru.sh
+```
+
+删掉服务（停用 + 去开机自启）、`/usr/bin/mieru`、`/etc/init.d/mieru`、`/etc/mieru_client_config.json`（里面有节点密码）。顺带装的 curl 不删，dae 本身也不动。想留配置以后重装：`KEEP_CONFIG=1 sh /tmp/uninstall-mieru.sh`。卸完记得把 dae 里 `socks5://127.0.0.1:1080` 那个节点去掉，不然走它的流量会断。
+
 ## 走 dae 透明代理
 
 dae 里加一个节点即可：
